@@ -4,6 +4,7 @@
 //   - brief mode:  node main.ts <input-file>   (result to standard output)
 //   - grader mode: node main.ts               (no argument; reads the only
 //     file in /input, /input/<id>.in, and writes /output/<id>.out)
+//
 // Lines are separated by LF (U+000A) only: a carriage return is ordinary
 // line content and is preserved exactly, as is every other byte. Working
 // on the raw buffer instead of decoded text keeps wide/unicode lines
@@ -53,8 +54,8 @@ const arg = process.argv[2];
 if (arg) {
   process.stdout.write(reversed(fs.readFileSync(arg)));
 } else {
-  // Grader mode: the single /input/<id>.in becomes /output/<id>.out —
-  // same stem, only the extension is renamed from .in to .out.
+  // Grader mode: /input/<id>.in becomes /output/<id>.out — same stem,
+  // only the extension changes from .in to .out.
   const name = fs.readdirSync("/input")[0];
   const answer = reversed(fs.readFileSync("/input/" + name));
   fs.mkdirSync("/output", { recursive: true });
