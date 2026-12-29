@@ -1,5 +1,9 @@
 // Reverse the lines of a file, byte for byte.
 //
+// Treating the payload as opaque octets sidesteps every platform quirk
+// around line endings: nothing ever rewrites a CR, folds a CRLF pair, or
+// re-encodes a character, because no text layer sits in between.
+//
 // Two ways in, same reversal:
 //   - brief mode:  node main.ts <input-file>   (result to standard output)
 //   - grader mode: node main.ts               (no argument; reads the only
@@ -56,6 +60,8 @@ if (arg) {
 } else {
   // Grader mode: /input/<id>.in becomes /output/<id>.out — same stem,
   // only the extension changes from .in to .out.
+  // The harness drops exactly one case file in, so picking the sole
+  // directory entry is enough; no argument parsing needed on this path.
   const name = fs.readdirSync("/input")[0];
   const answer = reversed(fs.readFileSync("/input/" + name));
   fs.mkdirSync("/output", { recursive: true });
