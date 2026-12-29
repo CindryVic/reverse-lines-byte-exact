@@ -9,7 +9,8 @@ Reads the text file named by the first command-line argument and writes its line
 ## Run it
 
 ```sh
-node main.ts <input-file>   # reversed lines go to stdout
+node main.ts <input-file>   # brief mode: reversed lines go to stdout
+node main.ts                # grader mode: /input/<id>.in -> /output/<id>.out
 ```
 
 ---
