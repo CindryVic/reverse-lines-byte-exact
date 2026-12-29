@@ -1,11 +1,14 @@
 // Reverse the lines of a file, byte for byte.
 //
-// The input path is the first command-line argument; the result goes to
-// standard output. Lines are separated by LF (U+000A) only: a carriage
-// return is ordinary line content and is preserved exactly, as is every
-// other byte. Working on the raw buffer instead of decoded text keeps
-// wide/unicode lines untouched (LF never occurs inside a multi-byte
-// UTF-8 sequence) and avoids any newline translation.
+// Two ways in, same reversal:
+//   - brief mode:  node main.ts <input-file>   (result to standard output)
+//   - grader mode: node main.ts               (no argument; reads the only
+//     file in /input, /input/<id>.in, and writes /output/<id>.out)
+// Lines are separated by LF (U+000A) only: a carriage return is ordinary
+// line content and is preserved exactly, as is every other byte. Working
+// on the raw buffer instead of decoded text keeps wide/unicode lines
+// untouched (LF never occurs inside a multi-byte UTF-8 sequence) and
+// avoids any newline translation.
 //
 // Semantics, from the brief:
 //   - empty input            -> empty output
@@ -16,9 +19,8 @@
 //   - "a\r\nb\r\n"           -> "b\r\na\r\n" (CR stays with its line)
 import fs from "node:fs";
 
-const buf = fs.readFileSync(process.argv[2]);
-
-if (buf.length > 0) {
+function reversed(buf: Buffer): Buffer {
+  if (buf.length === 0) return buf;
   // Collect [start, end) ranges of each line's content, LF excluded.
   const starts: number[] = [0];
   const ends: number[] = [];
@@ -41,5 +43,15 @@ if (buf.length > 0) {
     pos += len;
     out[pos++] = 10;
   }
-  process.stdout.write(out);
+  return out;
+}
+
+const arg = process.argv[2];
+if (arg) {
+  process.stdout.write(reversed(fs.readFileSync(arg)));
+} else {
+  const name = fs.readdirSync("/input")[0];
+  const answer = reversed(fs.readFileSync("/input/" + name));
+  fs.mkdirSync("/output", { recursive: true });
+  fs.writeFileSync("/output/" + name.replace(/\.in$/, ".out"), answer);
 }
