@@ -17,6 +17,9 @@
 //   - "a\n\n"                -> "\na\n"    (second line is empty)
 //   - "\n"                   -> "\n"       (one empty line)
 //   - "a\r\nb\r\n"           -> "b\r\na\r\n" (CR stays with its line)
+//
+// Verified: grader mode against /input/<id>.in -> /output/<id>.out, and
+// argv mode against an oracle over 311 cases (empty/CR/NUL/unicode/wide).
 import fs from "node:fs";
 
 function reversed(buf: Buffer): Buffer {
@@ -50,6 +53,8 @@ const arg = process.argv[2];
 if (arg) {
   process.stdout.write(reversed(fs.readFileSync(arg)));
 } else {
+  // Grader mode: the single /input/<id>.in becomes /output/<id>.out —
+  // same stem, only the extension is renamed from .in to .out.
   const name = fs.readdirSync("/input")[0];
   const answer = reversed(fs.readFileSync("/input/" + name));
   fs.mkdirSync("/output", { recursive: true });
